@@ -13,6 +13,8 @@
   * [Pentesting Kerberos](domain-controllers/Kerberos.md)
   * [Kerberos cheatsheet](domain-controllers/Kerberos-cheatsheet.md)
   * [ACL Abuse](domain-controllers/acl-abuse.md)
+  * [Restore a deleted AD user](domain-controllers/tombstone-restoration.md)
+  * [BadSuccessor dMSA abuse](domain-controllers/badsuccessor-dmsa.md)
   * [DCSync](domain-controllers/dcsync.md)
   * [Unconstrained Delegation via a Created Computer](domain-controllers/unconstrained-delegation-created-computer.md)
   * [Domain Trust Abuse](domain-controllers/domain-trust-abuse.md)
