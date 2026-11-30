@@ -9,6 +9,7 @@
 * [Anti-Virus Evasion](windows-antivirus.md)
 * [Windows Registry](windows-registry.md)
 * [Windows Kernel Vulnerabilities](windows-kernel-vulnerabilities.md)
+* [CLFS privilege escalation (CVE-2023-28252)](clfs-cve-2023-28252.md)
 * [Windows Defender](windows-defender.md)
 * [AMSI Bypasses](amsi-bypasses.md)
 * [pktmon Packet Capture](pktmon-packet-capture-windows.md)

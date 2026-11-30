@@ -86,6 +86,77 @@ python3 GetUserSPNs.py active.htb/svc_tgs:GPPstillStandingStrong2k18 -dc-ip 10.1
 
 If you get **KRB\_AP\_ERR\_SKEW(Clock skew too great)**, sync time with the DC: `ntpdate <IP of DC>`
 
+LDAP RootDSE can supply the DC's current time for comparison before Kerberos-dependent collection. The observed query returned `currentTime`, after which the operator adjusted local time and BloodHound collection completed:
+
+```bash
+ldapsearch -LLL -x -H ldap://DC_FQDN -s base -b "" currentTime
+```
+
+```text
+dn:
+currentTime: 20261201034309.0Z
+```
+
+The observed follow-up ran `bash fix-kerberos-time.sh`. This helper accepts the raw LDAP timestamp or the full `currentTime:` line, disables automatic NTP synchronization, and sets the local clock to the DC's UTC time. The hostname in its printed `proxychains` command is an example; use the `currentTime` from the DC being tested:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "======================================"
+echo "       Kerberos Time Sync Helper"
+echo "======================================"
+echo
+
+echo "[*] Run the following command in another terminal:"
+echo
+echo 'proxychains -q ldapsearch -LLL -x -H ldap://dc01.eighteen.htb -s base -b "" currentTime'
+echo
+echo "Example result: currentTime: 20261117092259.0Z"
+echo
+
+read -r -p "[?] Paste the currentTime value: " INPUT
+
+# Accept either the raw timestamp or the entire currentTime line
+if [[ "$INPUT" =~ ([0-9]{14})(\.[0-9]+)?Z ]]; then
+    TS="${BASH_REMATCH[1]}"
+else
+    echo "[-] Invalid LDAP timestamp."
+    exit 1
+fi
+
+# Convert YYYYMMDDHHMMSS to UTC datetime
+UTC_TIME="${TS:0:4}-${TS:4:2}-${TS:6:2} ${TS:8:2}:${TS:10:2}:${TS:12:2} UTC"
+
+# Reject invalid calendar dates
+if [[ "$(date -u -d "$UTC_TIME" '+%Y%m%d%H%M%S')" != "$TS" ]]; then
+    echo "[-] Invalid date."
+    exit 1
+fi
+
+echo
+echo "[*] DC time:   $UTC_TIME"
+echo "[*] Kali time: $(date -u)"
+echo
+
+echo "[*] Disabling automatic NTP synchronization..."
+sudo timedatectl set-ntp false
+
+echo "[*] Updating Kali system clock..."
+sudo date -u -s "$UTC_TIME"
+
+echo
+echo "[+] Time updated successfully!"
+echo "[+] Kali UTC: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+echo
+echo "[!] Re-run ldapsearch to confirm the clocks match."
+echo "[!] After the lab, restore NTP with: sudo timedatectl set-ntp true"
+```
+
+```bash
+bash fix-kerberos-time.sh
+```
+
 ### Rubeus
 
 ```shell

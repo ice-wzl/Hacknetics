@@ -366,6 +366,7 @@
   * [gqrx](wifi-bluetooth-zigbee-sdr-smartcards/gqrx.md)
 * [Windows](windows-priv-esc/README.md)
   * [Windows Privilege Escalation](windows-priv-esc/win-priv-esc.md)
+  * [CLFS privilege escalation (CVE-2023-28252)](windows-priv-esc/clfs-cve-2023-28252.md)
   * [Windows Privilege Abuse](windows-priv-esc/windows-privilege-abuse.md)
   * [Windows Credential Hunting](windows-priv-esc/windows-credential-hunting.md)
   * [DLL Injection & Hijacking](windows-priv-esc/dll-injection.md)

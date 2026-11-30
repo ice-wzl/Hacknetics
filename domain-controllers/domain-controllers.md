@@ -29,6 +29,8 @@ nbtscan -v 10.10.8.1-254
 
 ## Kerbrute
 
+For the observed `v1.0.3` AS-REP limitation, see the [Kerbrute enumeration note](Kerberos.md#enumerating-users-w-kerbrute).
+
 * Find valid users
 * Example Syntax
 

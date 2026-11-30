@@ -416,6 +416,7 @@ grep '# Incremental modes' -A 100 /etc/john/john.conf
 | `7z2john.pl` | 7z archives |
 | `bitlocker2john` | BitLocker volumes |
 | `keepass2john` | KeePass databases |
+| `pwsafe2john` | Password Safe v3 databases (`.psafe3`) |
 | `putty2john` | PuTTY keys |
 | `pfx2john` | PFX/PKCS12 certificates |
 | `ansible2john` | Ansible Vault blobs |
@@ -426,6 +427,32 @@ grep '# Incremental modes' -A 100 /etc/john/john.conf
 | `DPAPImk2john.py` | DPAPI master keys |
 
 ---
+
+## Password Safe v3 with John
+
+An observed FTP download returned a `.psafe3` file and warned about bare linefeeds in ASCII mode. `file` still identified it as a Password Safe V3 database, and John successfully loaded its extracted hash:
+
+```bash
+file SAFE_FILE.psafe3
+pwsafe2john SAFE_FILE.psafe3 > pwsafe.hash
+john --wordlist=/opt/rockyou.txt pwsafe.hash
+```
+
+```text
+SAFE_FILE.psafe3: Password Safe V3 database
+Loaded 1 password hash (pwsafe, Password Safe [SHA256 512/512 AVX-512 16x])
+RECOVERED_PASSWORD     (SAFE_FILE)
+```
+
+The recovered password opened the database in the Password Safe GUI. The observed GUI installation and launch used Flatpak:
+
+```bash
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install flathub org.pwsafe.pwsafe -y
+flatpak run org.pwsafe.pwsafe
+```
+
+For direct Hashcat mode `5200`, see [Password Safe v3 cracking](hashcat.md#password-safe-v3-cracking).
 
 ## Cracking Office Documents
 
